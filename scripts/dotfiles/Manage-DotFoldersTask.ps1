@@ -5,6 +5,7 @@ param(
     [ValidatePattern('^[A-Za-z0-9_-]{1,64}$')][string] $TaskName = 'HideDotFolders-Toolkit',
     [string] $Path,
     [switch] $Recurse,
+    [switch] $NoConsole,
     [string[]] $Exclude = @(),
     [string] $StateDirectory = (Join-Path $env:LOCALAPPDATA 'WindowsAutomationToolkit'),
     [string] $PowerShellPath = (Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe')
@@ -41,6 +42,16 @@ foreach ($value in @($config, $runner, $executable)) {
 if (Test-Path -LiteralPath $config) { throw 'Configuration already exists. Choose another state directory or archive it first.' }
 $user = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
 $arguments = '-NoProfile -NonInteractive -WindowStyle Hidden -File "' + $runner + '" -ConfigPath "' + $config + '"'
+if ($NoConsole) {
+    $launcher = Join-Path $PSScriptRoot 'Start-HideDotFolders.vbs'
+    $hostPath = Join-Path $env:SystemRoot 'System32/wscript.exe'
+    foreach ($file in @($launcher, $hostPath, $runner)) {
+        if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Required launcher file missing: $file" }
+    }
+    if (($launcher + $config + $executable).Contains('%')) { throw 'NoConsole does not support percent signs in command paths.' }
+    $arguments = '//B //NoLogo "' + $launcher + '" "' + $executable + '" "' + $config + '"'
+    $executable = $hostPath
+}
 if ($PSCmdlet.ShouldProcess($TaskName, "Install limited-user sign-in task for $target")) {
     New-Item -ItemType Directory -Path $stateRoot -Force | Out-Null
     $configStream = [System.IO.File]::Open($config, 'CreateNew', 'Write', 'None')

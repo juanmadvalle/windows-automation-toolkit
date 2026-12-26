@@ -37,6 +37,12 @@ Assert (-not $probe.Registered.Action.Arguments.Contains($root.FullName)) 'User 
 $config = Join-Path $state 'HideDotFolders-Toolkit.json'
 & $runner -ConfigPath $config | Out-Null
 Assert ([bool]((Get-Item -LiteralPath $folder.FullName -Force).Attributes -band [System.IO.FileAttributes]::Hidden)) 'Runner did not use configuration'
+$quietState = Join-Path $fixture 'quiet state'
+& $manage -Action Install -Path $root.FullName -StateDirectory $quietState -NoConsole
+Assert ($probe.Registered.Action.Execute -like '*\wscript.exe') 'Missing console-free host'
+Assert ($probe.Registered.Action.Arguments.Contains('Start-HideDotFolders.vbs"')) 'Missing launcher'
+Assert ($probe.Registered.Action.Arguments.EndsWith('"' + (Join-Path $quietState 'HideDotFolders-Toolkit.json') + '"')) 'Wrong config argument'
+Expect-Failure { & $manage -Action Install -Path $root.FullName -StateDirectory (Join-Path $fixture '%TEMP%') -NoConsole }
 $probe.Existing = [pscustomobject]@{ Description = 'Unrelated task' }
 Expect-Failure { & $manage -Action Install -Path $root.FullName -StateDirectory $state }
 Expect-Failure { & $manage -Action Uninstall }

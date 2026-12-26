@@ -32,6 +32,16 @@ Restore clears only Hidden from recorded paths, retaining other attributes. It a
 
 The recovered original and existing deployed script/task are untouched. Recursion is now opt-in, a target path is mandatory, and there is no silent error suppression.
 
+## Sign in without a console flash
+
+On Windows systems with Windows Script Host and VBScript enabled, add `-NoConsole` when installing the optional sign-in task. The launcher waits for the configured PowerShell runner and returns its exit code. The default installation still starts PowerShell directly.
+
+```powershell
+./scripts/dotfiles/Manage-DotFoldersTask.ps1 -Action Install -Path 'D:/Projects' -NoConsole -WhatIf
+```
+
+Remove `-WhatIf` to install. Existing tasks are never replaced. Keep the launcher beside the runner. PowerShell execution policy still applies. Paths to the launcher, configuration and executable must not contain percent signs in this mode.
+
 ## Validation
 
 ```powershell

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add optional `-NoConsole` sign-in launch via Windows Script Host to avoid a console flash and preserve the runner exit code.
+
 - Record each hidden folder's creation time and skip it on restore if the
   directory was replaced since the run (older manifests still restore).
 - Add a read-only hidden-folder audit with mandatory paths, exact exclusions,
